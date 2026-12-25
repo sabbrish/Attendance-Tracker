@@ -1,0 +1,35 @@
+:root { --ink:#17264d; --paper:#f7f9fd; --rule:#cfd9ee; --margin:#c8385a; --ok:#d8f0dc; --low:#fbdada; --warn:#ffedbd; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:'Segoe UI',system-ui,sans-serif; color:var(--ink); background:var(--paper); line-height:1.5; }
+header { background:var(--ink); color:#fff; padding:1rem; }
+h1 { margin:0 0 .5rem; font-family:Georgia,serif; }
+nav { display:flex; flex-wrap:wrap; gap:.75rem; }
+nav a { color:#fff; }
+main { max-width:70rem; margin:auto; padding:1rem; border-left:3px double var(--margin); }
+footer { text-align:center; padding:1rem; font-size:.85rem; }
+button,input,select { font:inherit; padding:.45rem .6rem; border:1px solid var(--ink); border-radius:4px; max-width:100%; }
+button { background:#fff; color:var(--ink); cursor:pointer; transition:background .2s; text-transform:capitalize; }
+button[aria-pressed="true"] { background:var(--ink); color:#fff; }
+:focus-visible { outline:3px solid var(--margin); }
+a { color:var(--ink); }
+.grid { display:grid; gap:1rem; }
+article { background:#fff; padding:1rem; border-top:6px solid var(--rule); border-bottom:1px solid var(--rule); }
+article.ok { border-top-color:#2e8b47; } article.low { border-top-color:var(--margin); }
+.ok { background:var(--ok); } .low { background:var(--low); } .unmarked { background:var(--warn); }
+article.ok,article.low { background:#fff; }
+.total { padding:1rem; font-size:2rem; }
+.bar { display:grid; grid-template-columns:6rem 1fr 4rem; gap:.5rem; align-items:center; }
+.bar i { height:.8rem; background:var(--rule); }
+.bar b { display:block; height:100%; }
+ul { padding:0; list-style:none; }
+li { padding:.6rem 0; border-bottom:1px solid var(--rule); }
+.slots input { width:100%; margin-top:.4rem; }
+form { display:grid; gap:.6rem; }
+form label { display:grid; }
+.calendar { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; margin-top:1rem; text-align:center; }
+.calendar a { padding:.7rem 0; border:1px solid var(--rule); }
+.legend span { padding:.2rem .5rem; }
+.scroll { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; }
+td,th { border-bottom:1px solid var(--rule); padding:.4rem; text-align:left; }
+.trend { width:100%; max-width:32rem; font-size:11px; text-anchor:middle; fill:var(--ink); }
