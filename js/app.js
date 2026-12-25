@@ -33,7 +33,10 @@ view.addEventListener('click', e => {
   if (!b) return;
   const x = b.dataset;
   const date = route()[1] || today();
-  if (x.status) mark(date, x.slot, x.status);
+    if (x.status && b.getAttribute('aria-pressed') === 'true') {
+    // clicking the selected button again clears the mark
+    data.records = data.records.filter(r => !(r.date === date && r.slotId === x.slot));
+  } else if (x.status) mark(date, x.slot, x.status);
   else if (b.id === 'add-extra') data.records.push({ id: uid(), date, slotId: null, status: 'extra', note: '',
     subjectId: view.querySelector('#extra-sub').value, markedAt: Date.now() });
   else if (x.remove) data.records = data.records.filter(r => r.id !== x.remove);
