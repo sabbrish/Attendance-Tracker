@@ -1,5 +1,5 @@
-// Mesh "mountain" graph on canvas. Green = present, red = absent. Follows the pointer.
-const GREEN = '#00b33c', RED = '#e8262d';
+// Trading-style graph on canvas. Green = present, red = absent. Follows the pointer.
+const GREEN = '#00b386', RED = '#e8262d';
 const BG = '#ffffff';   // use '#000000' for the black look
 
 export function drawGraph(canvas) {
@@ -17,39 +17,41 @@ export function drawGraph(canvas) {
     const values = points.map(p => p.pct);
     const low = Math.min(...values), range = Math.max(...values) - low || 1;
     const x = i => pad + i * (W - 2 * pad) / (points.length - 1);
-    // height is stretched between the lowest and highest value so changes are easy to see
-    const y = i => {
-      const lift = mouse === null ? 0 : 26 * Math.exp(-(((x(i) - mouse) / 40) ** 2));
-      return base - 25 - (values[i] - low) / range * (base - 85) - lift;
-    };
+    const y = i => base - 25 - (values[i] - low) / range * (base - 95);
+    const lift = px => mouse === null ? 0 : 24 * Math.exp(-(((px - mouse) / 35) ** 2));
+    // fixed pseudo-random number, so the jagged line does not flicker on redraw
+    const noise = n => { const v = Math.sin(n * 91.7) * 43758.5; return v - Math.floor(v) - 0.5; };
+
+    c.strokeStyle = '#e3e8ee'; c.lineWidth = 1; c.beginPath();
+    for (let gx = pad; gx < W; gx += 42) { c.moveTo(gx, 0); c.lineTo(gx, base); }
+    for (let gy = base; gy > 0; gy -= 38) { c.moveTo(0, gy); c.lineTo(W, gy); }
+    c.stroke();
 
     for (let i = 1; i < points.length; i++) {
       const colour = points[i].ok ? GREEN : RED;
-      const x0 = x(i - 1), x1 = x(i), y0 = y(i - 1), y1 = y(i);
-      c.save();
-      c.beginPath();
-      c.moveTo(x0, base); c.lineTo(x0, y0); c.lineTo(x1, y1); c.lineTo(x1, base);
-      c.clip();
-      const fade = c.createLinearGradient(0, Math.min(y0, y1), 0, base);
-      fade.addColorStop(0, colour + 'aa'); fade.addColorStop(1, colour + '18');
-      c.fillStyle = fade; c.fillRect(x0, 0, x1 - x0, base);
-      // perspective mesh: rows fan out from the left, columns widen to the right
-      c.strokeStyle = colour; c.lineWidth = 0.8; c.beginPath();
-      for (let k = 1; k <= 24; k++) { c.moveTo(-W * 0.25, base); c.lineTo(W, base - k * H / 18); }
-      for (let gx = pad, step = 5; gx < W; gx += step, step *= 1.04) { c.moveTo(gx, 0); c.lineTo(gx, base); }
-      c.stroke();
-      c.restore();
-
-      c.strokeStyle = colour; c.lineWidth = 3; c.lineCap = 'round';
-      c.shadowColor = colour; c.shadowBlur = 14;
-      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
-      // light rays rising from each peak
-      if (y1 < y0 && (i === points.length - 1 || y(i + 1) >= y1)) {
-        const ray = c.createLinearGradient(0, y1 - 45, 0, y1);
-        ray.addColorStop(0, colour + '00'); ray.addColorStop(1, colour);
-        c.fillStyle = ray;
-        for (let r = -12; r <= 12; r += 6) c.fillRect(x1 + r, y1 - 45 + Math.abs(r), 1.5, 45 - Math.abs(r));
+      const x0 = x(i - 1), x1 = x(i), steps = Math.max(6, Math.round((x1 - x0) / 3));
+      const path = [];
+      for (let k = 0; k <= steps; k++) {
+        const t = k / steps, px = x0 + (x1 - x0) * t;
+        const jag = k === 0 || k === steps ? 0 : noise(i * 100 + k) * 11;
+        path.push([px, y(i - 1) + (y(i) - y(i - 1)) * t + jag - lift(px)]);
       }
+      // thin vertical bars that fade away below the line
+      path.forEach(([px, py], k) => {
+        const end = Math.min(base, py + 110 + noise(i * 7 + k) * 60);
+        const fade = c.createLinearGradient(0, py, 0, end);
+        fade.addColorStop(0, colour + 'bb'); fade.addColorStop(1, colour + '00');
+        c.fillStyle = fade; c.fillRect(px, py, 1.2, end - py);
+      });
+      // sparkle dots around the line
+      c.fillStyle = colour + '66';
+      for (let k = 0; k < 14; k++) {
+        const px = x0 + (noise(i * 31 + k) + 0.5) * (x1 - x0);
+        c.fillRect(px, (y(i - 1) + y(i)) / 2 + noise(i * 57 + k) * 130, 1.8, 1.8);
+      }
+      c.strokeStyle = colour; c.lineWidth = 2.2; c.lineJoin = 'round';
+      c.shadowColor = colour; c.shadowBlur = 10;
+      c.beginPath(); path.forEach(([px, py]) => c.lineTo(px, py)); c.stroke();
       c.shadowBlur = 0;
     }
 
@@ -59,7 +61,7 @@ export function drawGraph(canvas) {
       c.strokeStyle = '#888'; c.lineWidth = 1; c.setLineDash([4, 4]);
       c.beginPath(); c.moveTo(x(n), 0); c.lineTo(x(n), base); c.stroke(); c.setLineDash([]);
       c.fillStyle = points[n].ok ? GREEN : RED;
-      c.beginPath(); c.arc(x(n), y(n), 6, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(x(n), y(n) - lift(x(n)), 6, 0, Math.PI * 2); c.fill();
     }
     const p = points[n];
     c.font = 'bold 13px sans-serif';
