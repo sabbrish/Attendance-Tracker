@@ -3,20 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Attendance Register</title>
-  <link rel="stylesheet" href="./css/style.css">
-  <link rel="stylesheet" href="./css/responsive.css">
+  <title>Attendance statement</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body>
-  <header>
-    <h1>Attendance Register</h1>
-    <nav>
-      <a href="#dashboard">Dashboard</a><a href="#today">Mark</a><a href="#calendar">Calendar</a>
-      <a href="#subject">Subjects</a><a href="#settings">Settings</a><a href="./pages/report.html">Reports</a>
-    </nav>
-  </header>
-  <main id="view" aria-live="polite"></main>
-  <footer>Data stays in this browser. Export a backup from Settings.</footer>
-  <script type="module" src="./js/app.js"></script>
+  <header><h1>Attendance statement</h1>
+    <nav><a href="../index.html">Back</a><button id="print">Print</button></nav></header>
+  <main id="view"></main>
+  <script type="module">
+    import { load } from '../js/storage.js';
+    import { report } from '../js/ui.js';
+    document.querySelector('#view').innerHTML = report(load());
+    document.querySelector('#print').addEventListener('click', () => window.print());
+  </script>
 </body>
 </html>
