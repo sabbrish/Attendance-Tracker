@@ -1,0 +1,113 @@
+{
+ "subjects": [
+  {
+   "id": "DBMS",
+   "name": "Database Systems",
+   "faculty": "Faculty",
+   "credits": 4,
+   "colour": "#1f4e9d",
+   "required": 75,
+   "countCancelled": false
+  },
+  {
+   "id": "JS",
+   "name": "JavaScript",
+   "faculty": "Faculty",
+   "credits": 4,
+   "colour": "#8a5a00",
+   "required": 75,
+   "countCancelled": false
+  },
+  {
+   "id": "OS",
+   "name": "Operating Systems",
+   "faculty": "Faculty",
+   "credits": 4,
+   "colour": "#6b2d7b",
+   "required": 75,
+   "countCancelled": false
+  }
+ ],
+ "timetable": [
+  {
+   "id": "t11",
+   "subjectId": "OS",
+   "weekday": 1,
+   "period": 1,
+   "start": "09:00",
+   "end": "09:50"
+  },
+  {
+   "id": "t12",
+   "subjectId": "DBMS",
+   "weekday": 1,
+   "period": 2,
+   "start": "10:00",
+   "end": "10:50"
+  },
+  {
+   "id": "t21",
+   "subjectId": "DBMS",
+   "weekday": 2,
+   "period": 1,
+   "start": "09:00",
+   "end": "09:50"
+  },
+  {
+   "id": "t22",
+   "subjectId": "JS",
+   "weekday": 2,
+   "period": 2,
+   "start": "10:00",
+   "end": "10:50"
+  },
+  {
+   "id": "t31",
+   "subjectId": "JS",
+   "weekday": 3,
+   "period": 1,
+   "start": "09:00",
+   "end": "09:50"
+  },
+  {
+   "id": "t32",
+   "subjectId": "OS",
+   "weekday": 3,
+   "period": 2,
+   "start": "10:00",
+   "end": "10:50"
+  },
+  {
+   "id": "t41",
+   "subjectId": "OS",
+   "weekday": 4,
+   "period": 1,
+   "start": "09:00",
+   "end": "09:50"
+  },
+  {
+   "id": "t42",
+   "subjectId": "DBMS",
+   "weekday": 4,
+   "period": 2,
+   "start": "10:00",
+   "end": "10:50"
+  },
+  {
+   "id": "t51",
+   "subjectId": "DBMS",
+   "weekday": 5,
+   "period": 1,
+   "start": "09:00",
+   "end": "09:50"
+  },
+  {
+   "id": "t52",
+   "subjectId": "JS",
+   "weekday": 5,
+   "period": 2,
+   "start": "10:00",
+   "end": "10:50"
+  }
+ ]
+}
