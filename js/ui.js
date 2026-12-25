@@ -64,12 +64,6 @@ export function detail(d, id) {
     const st = statsFor({ ...d, records: d.records.filter(r => r.date.startsWith(m)) }, s.id);
     return bar(m, st.pct, s.colour);
   }).join('');
-  const weeks = [3, 2, 1, 0].map(w => {
-    const from = new Date(); from.setDate(from.getDate() - w * 7 - 6);
-    const to = new Date(); to.setDate(to.getDate() - w * 7);
-    const st = statsFor({ ...d, records: d.records.filter(r => r.date <= iso(to)) }, s.id, iso(from));
-    return { label: w ? `${w} wk ago` : 'This week', ...st };
-  });
   const misses = {};
   d.records.filter(r => r.status === 'absent' && r.slotId).forEach(r => {
     const t = d.timetable.find(x => x.id === r.slotId);
@@ -78,17 +72,42 @@ export function detail(d, id) {
   const worst = Object.entries(misses).sort((a, b) => b[1] - a[1])[0];
   return `<select id="pick">${options(d).replace(`value="${esc(s.id)}"`, '$& selected')}</select>
     <p>${worst ? `Across all subjects, you miss most on ${worst[0]} (${worst[1]} times).` : 'No absences yet.'}</p>
-    <h3>Last 4 weeks</h3>${trend(weeks, s.colour)}<h3>By month</h3>${months}<h3>Full log</h3>${table(rows)}`;
+    <h3>Last 4 weeks</h3>${trend(d, s)}<h3>By month</h3>${months}<h3>Full log</h3>${table(rows)}`;
 }
 
-// Weeks with no classes get no point on the line.
-function trend(weeks, colour) {
-  const points = weeks.map((w, i) => ({ ...w, x: 40 + i * 80, y: 120 - w.pct }));
-  const held = points.filter(p => p.held);
-  return `<svg class="trend" viewBox="0 0 320 150" role="img" aria-label="Attendance over the last 4 weeks">
-    <polyline fill="none" stroke="${esc(colour)}" stroke-width="3" points="${held.map(p => `${p.x},${p.y}`).join(' ')}"/>
-    ${held.map(p => `<circle cx="${p.x}" cy="${p.y}" r="4" fill="${esc(colour)}"/><text x="${p.x}" y="${p.y - 8}">${p.pct}%</text>`).join('')}
-    ${points.map(p => `<text x="${p.x}" y="145">${p.label}</text>`).join('')}</svg>`;
+// Attendance % after every class in the last 4 weeks: green step = present, red step = absent.
+function trend(d, s) {
+  const from = new Date();
+  from.setDate(from.getDate() - 27);
+  const rows = d.records.filter(r => r.subjectId === s.id && (r.status !== 'cancelled' || s.countCancelled))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.markedAt - b.markedAt);
+  let held = 0, present = 0;
+  const points = [];
+  rows.forEach(r => {
+    held++;
+    if (r.status !== 'absent') present++;
+    if (r.date >= iso(from)) points.push({ date: r.date, ok: r.status !== 'absent', pct: percent(present, held) });
+  });
+  if (points.length < 2) return '<p>Mark at least 2 classes to see the graph.</p>';
+  const x = i => 30 + i * 280 / (points.length - 1);
+  const y = v => 130 - v * 1.15;
+  const colour = p => p.ok ? '#39ff14' : '#ff3131';
+  const steps = points.slice(1).map((p, i) => {
+    const q = points[i];
+    return `<polygon points="${x(i)},130 ${x(i)},${y(q.pct)} ${x(i + 1)},${y(p.pct)} ${x(i + 1)},130" fill="${colour(p)}" opacity="0.3"/>
+      <line x1="${x(i)}" y1="${y(q.pct)}" x2="${x(i + 1)}" y2="${y(p.pct)}" stroke="${colour(p)}" stroke-width="2"
+        stroke-linecap="round" style="filter:drop-shadow(0 0 3px ${colour(p)})"/>`;
+  }).join('');
+  const across = [0, 25, 50, 75, 100].map(v =>
+    `<line x1="30" x2="310" y1="${y(v)}" y2="${y(v)}" stroke="#fff" opacity="0.18"/><text x="15" y="${y(v) + 3}" style="fill:#fff">${v}</text>`).join('');
+  const down = Array.from({ length: 15 }, (_, i) =>
+    `<line x1="${30 + i * 20}" x2="${30 + i * 20}" y1="15" y2="130" stroke="#fff" opacity="0.1"/>`).join('');
+  const last = points.at(-1);
+  return `<svg class="trend" viewBox="0 0 320 150" style="background:#000;border-radius:8px;max-width:48rem" role="img" aria-label="Attendance now ${last.pct} percent">
+    ${steps}${across}${down}
+    <line x1="30" x2="310" y1="${y(s.required)}" y2="${y(s.required)}" stroke="#fff" stroke-dasharray="4 3"/>
+    <g style="fill:#fff"><text x="45" y="143">${points[0].date.slice(5)}</text><text x="295" y="143">${last.date.slice(5)}</text></g></svg>
+    <p><strong>Now ${last.pct}%</strong>. Green: present. Red: absent. Dashed line: ${s.required}% minimum.</p>`;
 }
 
 const table = rows => `<div class="scroll"><table><tr><th>Date</th><th>Status</th><th>Note</th><th>Edit history</th></tr>
