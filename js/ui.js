@@ -64,12 +64,6 @@ export function detail(d, id) {
     const st = statsFor({ ...d, records: d.records.filter(r => r.date.startsWith(m)) }, s.id);
     return bar(m, st.pct, s.colour);
   }).join('');
-  const weeks = [3, 2, 1, 0].map(w => {
-    const from = new Date(); from.setDate(from.getDate() - w * 7 - 6);
-    const to = new Date(); to.setDate(to.getDate() - w * 7);
-    const st = statsFor({ ...d, records: d.records.filter(r => r.date <= iso(to)) }, s.id, iso(from));
-    return { label: w ? `${w} wk ago` : 'This week', ...st };
-  });
   const misses = {};
   d.records.filter(r => r.status === 'absent' && r.slotId).forEach(r => {
     const t = d.timetable.find(x => x.id === r.slotId);
@@ -78,17 +72,26 @@ export function detail(d, id) {
   const worst = Object.entries(misses).sort((a, b) => b[1] - a[1])[0];
   return `<select id="pick">${options(d).replace(`value="${esc(s.id)}"`, '$& selected')}</select>
     <p>${worst ? `Across all subjects, you miss most on ${worst[0]} (${worst[1]} times).` : 'No absences yet.'}</p>
-    <h3>Last 4 weeks</h3>${trend(weeks, s.colour)}<h3>By month</h3>${months}<h3>Full log</h3>${table(rows)}`;
+    <h3>Last 4 weeks</h3>${trend(d, s)}<h3>By month</h3>${months}<h3>Full log</h3>${table(rows)}`;
 }
 
-// Weeks with no classes get no point on the line.
-function trend(weeks, colour) {
-  const points = weeks.map((w, i) => ({ ...w, x: 40 + i * 80, y: 120 - w.pct }));
-  const held = points.filter(p => p.held);
-  return `<svg class="trend" viewBox="0 0 320 150" role="img" aria-label="Attendance over the last 4 weeks">
-    <polyline fill="none" stroke="${esc(colour)}" stroke-width="3" points="${held.map(p => `${p.x},${p.y}`).join(' ')}"/>
-    ${held.map(p => `<circle cx="${p.x}" cy="${p.y}" r="4" fill="${esc(colour)}"/><text x="${p.x}" y="${p.y - 8}">${p.pct}%</text>`).join('')}
-    ${points.map(p => `<text x="${p.x}" y="145">${p.label}</text>`).join('')}</svg>`;
+// Attendance % after every class in the last 4 weeks: green step = present, red step = absent.
+function trend(d, s) {
+  const from = new Date();
+  from.setDate(from.getDate() - 27);
+  const rows = d.records.filter(r => r.subjectId === s.id && (r.status !== 'cancelled' || s.countCancelled))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.markedAt - b.markedAt);
+  let held = 0, present = 0;
+  const points = [];
+  rows.forEach(r => {
+    held++;
+    if (r.status !== 'absent') present++;
+    if (r.date >= iso(from)) points.push({ date: r.date, ok: r.status !== 'absent', pct: percent(present, held) });
+  });
+  if (points.length < 2) return '<p>Mark at least 2 classes to see the graph.</p>';
+  return `<canvas class="graph" data-points="${esc(JSON.stringify(points))}" role="img"
+    aria-label="Attendance now ${points.at(-1).pct} percent" style="width:100%;height:320px;touch-action:pan-y;border:1px solid #cfd9ee"></canvas>
+    <p>Green: present. Red: absent. Move or touch the graph to see each class.</p>`;
 }
 
 const table = rows => `<div class="scroll"><table><tr><th>Date</th><th>Status</th><th>Note</th><th>Edit history</th></tr>

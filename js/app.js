@@ -1,6 +1,7 @@
 import { load, save, uid, today, iso } from './storage.js';
 import { clashes, daySlots } from './calc.js';
 import * as ui from './ui.js';
+import { drawGraph } from './graph.js';
 
 let data = load();
 let month = today().slice(0, 7);
@@ -14,6 +15,8 @@ function render() {
   else if (page === 'subject') view.innerHTML = ui.detail(data, decodeURIComponent(arg || ''));
   else if (page === 'settings') view.innerHTML = ui.settings(data);
   else view.innerHTML = ui.dashboard(data);
+  const graph = view.querySelector('.graph');
+  if (graph) drawGraph(graph);
 }
 const commit = () => { save(data); render(); };
 
