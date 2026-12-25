@@ -89,25 +89,9 @@ function trend(d, s) {
     if (r.date >= iso(from)) points.push({ date: r.date, ok: r.status !== 'absent', pct: percent(present, held) });
   });
   if (points.length < 2) return '<p>Mark at least 2 classes to see the graph.</p>';
-  const x = i => 30 + i * 280 / (points.length - 1);
-  const y = v => 130 - v * 1.15;
-  const colour = p => p.ok ? '#39ff14' : '#ff3131';
-  const steps = points.slice(1).map((p, i) => {
-    const q = points[i];
-    return `<polygon points="${x(i)},130 ${x(i)},${y(q.pct)} ${x(i + 1)},${y(p.pct)} ${x(i + 1)},130" fill="${colour(p)}" opacity="0.3"/>
-      <line x1="${x(i)}" y1="${y(q.pct)}" x2="${x(i + 1)}" y2="${y(p.pct)}" stroke="${colour(p)}" stroke-width="2"
-        stroke-linecap="round" style="filter:drop-shadow(0 0 3px ${colour(p)})"/>`;
-  }).join('');
-  const across = [0, 25, 50, 75, 100].map(v =>
-    `<line x1="30" x2="310" y1="${y(v)}" y2="${y(v)}" stroke="#fff" opacity="0.18"/><text x="15" y="${y(v) + 3}" style="fill:#fff">${v}</text>`).join('');
-  const down = Array.from({ length: 15 }, (_, i) =>
-    `<line x1="${30 + i * 20}" x2="${30 + i * 20}" y1="15" y2="130" stroke="#fff" opacity="0.1"/>`).join('');
-  const last = points.at(-1);
-  return `<svg class="trend" viewBox="0 0 320 150" style="background:#000;border-radius:8px;max-width:48rem" role="img" aria-label="Attendance now ${last.pct} percent">
-    ${steps}${across}${down}
-    <line x1="30" x2="310" y1="${y(s.required)}" y2="${y(s.required)}" stroke="#fff" stroke-dasharray="4 3"/>
-    <g style="fill:#fff"><text x="45" y="143">${points[0].date.slice(5)}</text><text x="295" y="143">${last.date.slice(5)}</text></g></svg>
-    <p><strong>Now ${last.pct}%</strong>. Green: present. Red: absent. Dashed line: ${s.required}% minimum.</p>`;
+  return `<canvas class="graph" data-points="${esc(JSON.stringify(points))}" role="img"
+    aria-label="Attendance now ${points.at(-1).pct} percent" style="width:100%;height:320px;touch-action:pan-y;border:1px solid #cfd9ee"></canvas>
+    <p>Green: present. Red: absent. Move or touch the graph to see each class.</p>`;
 }
 
 const table = rows => `<div class="scroll"><table><tr><th>Date</th><th>Status</th><th>Note</th><th>Edit history</th></tr>
